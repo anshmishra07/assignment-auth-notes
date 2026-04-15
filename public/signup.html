@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signup</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h2>Signup</h2>
+        <p class="muted">Create a new account.</p>
+        <form id="signupForm">
+          <label for="name">Name</label>
+          <input id="name" required />
+          <label for="email">Email</label>
+          <input id="email" type="email" required />
+          <label for="password">Password</label>
+          <input id="password" type="password" minlength="6" required />
+          <div id="message"></div>
+          <button type="submit">Create Account</button>
+        </form>
+        <a class="link" href="/login.html">Already have an account? Login</a>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("signupForm");
+      const message = document.getElementById("message");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.className = "";
+        message.textContent = "";
+
+        const payload = {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+        };
+
+        const response = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          message.className = "error";
+          message.textContent = data.message || "Signup failed.";
+          return;
+        }
+
+        message.className = "success";
+        message.textContent = "Signup successful. Redirecting...";
+        setTimeout(() => {
+          window.location.href = "/dashboard.html";
+        }, 700);
+      });
+    </script>
+  </body>
+  </html>

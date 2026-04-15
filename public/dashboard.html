@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h2 id="greeting">Dashboard</h2>
+        <p class="muted">You are authenticated. Create personal notes below.</p>
+        <button id="logoutButton">Logout</button>
+      </div>
+
+      <div class="card">
+        <h2>Create Note</h2>
+        <form id="noteForm">
+          <label for="title">Title</label>
+          <input id="title" required />
+          <label for="body">Body</label>
+          <textarea id="body" rows="4" required></textarea>
+          <div id="message"></div>
+          <button type="submit">Save Note</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your Notes</h2>
+        <div id="notesContainer"></div>
+      </div>
+    </div>
+
+    <script>
+      const greeting = document.getElementById("greeting");
+      const message = document.getElementById("message");
+      const notesContainer = document.getElementById("notesContainer");
+      const noteForm = document.getElementById("noteForm");
+      const logoutButton = document.getElementById("logoutButton");
+
+      async function ensureAuth() {
+        const response = await fetch("/api/auth/me");
+        if (!response.ok) {
+          window.location.href = "/login.html";
+          return null;
+        }
+
+        const data = await response.json();
+        greeting.textContent = `Welcome, ${data.user.name}`;
+        return data.user;
+      }
+
+      async function loadNotes() {
+        const response = await fetch("/api/notes");
+        const data = await response.json();
+
+        if (!response.ok) {
+          notesContainer.innerHTML = "<p class='error'>Could not load notes.</p>";
+          return;
+        }
+
+        if (!data.notes.length) {
+          notesContainer.innerHTML = "<p class='muted'>No notes yet.</p>";
+          return;
+        }
+
+        notesContainer.innerHTML = data.notes
+          .map(
+            (note) =>
+              `<div class="note"><strong>${note.title}</strong><p>${note.body}</p></div>`
+          )
+          .join("");
+      }
+
+      noteForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.className = "";
+        message.textContent = "";
+
+        const payload = {
+          title: document.getElementById("title").value,
+          body: document.getElementById("body").value,
+        };
+
+        const response = await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          message.className = "error";
+          message.textContent = data.message || "Could not save note.";
+          return;
+        }
+
+        noteForm.reset();
+        message.className = "success";
+        message.textContent = "Note saved.";
+        await loadNotes();
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.href = "/login.html";
+      });
+
+      (async () => {
+        const user = await ensureAuth();
+        if (!user) return;
+        await loadNotes();
+      })();
+    </script>
+  </body>
+  </html>
