@@ -71,6 +71,10 @@ This repo includes:
 4. Render auto-generates `JWT_SECRET` from `render.yaml`
 5. After deploy, copy the generated public URL (this is your deployed website link)
 
+Deploy shortcut:
+
+`https://render.com/deploy?repo=https://github.com/anshmishra07/assignment-auth-notes`
+
 ## Submission Checklist
 
 - GitHub Repository Link
